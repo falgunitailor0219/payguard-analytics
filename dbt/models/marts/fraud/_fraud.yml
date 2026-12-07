@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: fct_chargebacks
+    columns:
+      - name: chargeback_id
+        data_tests: [unique, not_null]
+      - name: days_to_chargeback
+        data_tests: [non_negative]
+
+  - name: mart_fraud_daily
+    description: Daily fraud KPIs by channel (card_present / card_not_present).
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['txn_date', 'channel']}
+    columns:
+      - name: approval_rate
+        data_tests: [not_null]
+
+  - name: mart_merchant_risk
+    description: One row per merchant with chargeback ratio, card-testing signal and monitoring tier.
+    columns:
+      - name: merchant_id
+        data_tests: [unique, not_null]
+      - name: monitoring_tier
+        data_tests:
+          - accepted_values: {arguments: {values: ['normal', 'watch', 'critical']}}
+
+  - name: mart_card_cohorts
+    description: Card issuance-quarter cohorts with activity and fraud incidence (mature labels only).

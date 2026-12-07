@@ -1,0 +1,75 @@
+{
+  "splits": {
+    "train": {
+      "rows": 110369,
+      "fraud": 519,
+      "from": "2026-01-01",
+      "to": "2026-05-31"
+    },
+    "valid": {
+      "rows": 21873,
+      "fraud": 70,
+      "from": "2026-06-01",
+      "to": "2026-06-30"
+    },
+    "test": {
+      "rows": 35469,
+      "fraud": 147,
+      "from": "2026-07-01",
+      "to": "2026-08-17"
+    }
+  },
+  "test_metrics": [
+    {
+      "model": "incumbent_rules (rule_score)",
+      "pr_auc": 0.2067,
+      "roc_auc": 0.8822,
+      "recall@0.5%": 0.3401,
+      "dollar_recall@0.5%": 0.1969,
+      "precision@0.5%": 0.2825,
+      "recall@1.0%": 0.381,
+      "dollar_recall@1.0%": 0.3118,
+      "precision@1.0%": 0.1582,
+      "recall@2.0%": 0.449,
+      "dollar_recall@2.0%": 0.4316,
+      "precision@2.0%": 0.0931
+    },
+    {
+      "model": "gradient_boosting",
+      "pr_auc": 0.5729,
+      "roc_auc": 0.9939,
+      "recall@0.5%": 0.6803,
+      "dollar_recall@0.5%": 0.5666,
+      "precision@0.5%": 0.565,
+      "recall@1.0%": 0.8776,
+      "dollar_recall@1.0%": 0.9271,
+      "precision@1.0%": 0.3644,
+      "recall@2.0%": 0.932,
+      "dollar_recall@2.0%": 0.9772,
+      "precision@2.0%": 0.1932
+    }
+  ],
+  "operating_point_test": {
+    "threshold": 0.9022,
+    "alert_rate": 0.007,
+    "precision": 0.4718,
+    "recall": 0.7959,
+    "fraud_dollars_caught": 6967.68,
+    "review_cost": 2976.0,
+    "net_savings": 3991.68
+  },
+  "validation_net_savings": 6691.91,
+  "permutation_importance_pr_auc": {
+    "card_small_cnp_count_1h": 0.2137,
+    "minutes_since_prev_txn": 0.2002,
+    "amount": 0.1808,
+    "merchant_category": 0.1219,
+    "is_new_device": 0.111,
+    "is_card_not_present": 0.0616,
+    "is_night": 0.0604,
+    "card_amount_24h": 0.0289,
+    "is_out_of_home_state": 0.0272,
+    "is_foreign": 0.0258
+  },
+  "review_cost_per_alert": 12.0
+}

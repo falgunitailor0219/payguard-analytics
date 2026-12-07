@@ -1,0 +1,6 @@
+reason_code,network,reason_description,is_fraud_reason
+10.4,Visa,Other Fraud - Card Absent Environment,true
+4837,Mastercard,No Cardholder Authorization,true
+13.1,Visa,Merchandise/Services Not Received,false
+13.3,Visa,Not as Described or Defective Merchandise,false
+12.6.1,Visa,Duplicate Processing,false

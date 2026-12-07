@@ -1,0 +1,16 @@
+version: 2
+seeds:
+  - name: mcc_codes
+    description: Merchant category code reference with internal risk grouping.
+    config:
+      column_types: {mcc: varchar(4)}
+    columns:
+      - name: mcc
+        data_tests: [unique, not_null]
+  - name: chargeback_reason_codes
+    description: Card-network chargeback reason codes, flagged for fraud vs service disputes.
+    config:
+      column_types: {reason_code: varchar(10)}
+    columns:
+      - name: reason_code
+        data_tests: [unique, not_null]

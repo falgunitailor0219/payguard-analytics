@@ -1,0 +1,14 @@
+mcc,mcc_description,risk_group
+4121,Taxicabs and Limousines,standard
+4511,Airlines and Air Carriers,elevated
+4900,Utilities,low
+5311,Department Stores,standard
+5411,Grocery Stores and Supermarkets,low
+5541,Service Stations,standard
+5732,Electronics Stores,high
+5812,Eating Places and Restaurants,low
+5818,Digital Goods - Large Digital Goods Merchant,high
+5912,Drug Stores and Pharmacies,low
+5944,Jewelry Stores,high
+5947,Gift Card and Novelty Shops,high
+5968,Direct Marketing - Subscription,elevated

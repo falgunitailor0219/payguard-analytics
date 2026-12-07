@@ -1,0 +1,37 @@
+name: payguard
+version: "1.0.0"
+config-version: 2
+profile: payguard
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # transactions newer than this many days are excluded from fraud-rate KPIs because
+  # chargebacks for them have not had time to arrive (label maturity window)
+  label_maturity_days: 45
+  # an unmatched settlement is only an exception once it is older than the SLA
+  settlement_sla_days: 3
+  amount_tolerance: 0.01
+  # minimum approved transactions before chargeback-ratio thresholds apply to a merchant
+  min_monitoring_volume: 100
+
+models:
+  payguard:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  payguard:
+    +schema: reference

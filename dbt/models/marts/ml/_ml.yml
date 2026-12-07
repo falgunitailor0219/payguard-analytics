@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: ml_fraud_features
+    description: Point-in-time feature set for the fraud model (src/payguard/fraud_model.py).
+    columns:
+      - name: txn_id
+        data_tests: [unique, not_null]
+      - name: label
+        data_tests:
+          - accepted_values: {arguments: {values: [0, 1]}}

@@ -1,0 +1,66 @@
+{
+  "cards": {
+    "challenger": 2572,
+    "champion": 2596
+  },
+  "power": {
+    "fraud_txns_per_arm_observed": 97,
+    "fraud_txns_per_arm_needed_80pct_power": 160,
+    "extra_days_needed_estimate": 51
+  },
+  "srm_p_value": 0.7384935584158605,
+  "point_estimates": {
+    "champion": {
+      "detection_rate": 0.2833333333333333,
+      "false_decline_rate": 0.005909874415168678,
+      "fraud_loss_bps": 44.17875819304879
+    },
+    "challenger": {
+      "detection_rate": 0.4329896907216495,
+      "false_decline_rate": 0.006550979162310963,
+      "fraud_loss_bps": 33.94145367135059
+    }
+  },
+  "cluster_bootstrap_ci": {
+    "detection_rate": {
+      "diff": 0.14965635738831617,
+      "ci_low": -0.025876947040498456,
+      "ci_high": 0.30253428893782447,
+      "p_two_sided": 0.092
+    },
+    "false_decline_rate": {
+      "diff": 0.0006411047471422847,
+      "ci_low": -0.0007848503703220595,
+      "ci_high": 0.002059044434026746,
+      "p_two_sided": 0.342
+    },
+    "fraud_loss_bps": {
+      "diff": -10.237304521698206,
+      "ci_low": -41.6069096048142,
+      "ci_high": 21.420294413179487,
+      "p_two_sided": 0.523
+    }
+  },
+  "naive_ztests": [
+    {
+      "metric": "detection_rate",
+      "control": 0.2833333333333333,
+      "treatment": 0.4329896907216495,
+      "abs_diff": 0.14965635738831617,
+      "rel_diff": 0.5281989084293512,
+      "z": 2.297656885456861,
+      "p_value": 0.021581325250623618
+    },
+    {
+      "metric": "false_decline_rate",
+      "control": 0.005909874415168678,
+      "treatment": 0.006550979162310963,
+      "abs_diff": 0.0006411047471422847,
+      "rel_diff": 0.10848026575603407,
+      "z": 0.9735377772209174,
+      "p_value": 0.3302860942357153
+    }
+  ],
+  "fraud_loss_reduced_significantly": false,
+  "decision": "EXTEND TEST: challenger trends better but the test is underpowered (97 of ~160 fraud cases per arm needed)"
+}

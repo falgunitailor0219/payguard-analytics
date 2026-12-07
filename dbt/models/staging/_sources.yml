@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Daily extracts landed by `payguard.load` (full refresh).
+    schema: raw
+    loaded_at_field: loaded_at
+    tables:
+      - name: customers
+      - name: cards
+      - name: merchants
+      - name: transactions
+        description: Authorization log, one row per authorization attempt.
+      - name: chargebacks
+      - name: fraud_cases
+      - name: processor_settlements
+        description: Settlement file received from acquiring processors.
+      - name: ledger_entries
+        description: Internal general-ledger postings to the card settlement clearing account.
+      - name: load_audit
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 72, period: hour}

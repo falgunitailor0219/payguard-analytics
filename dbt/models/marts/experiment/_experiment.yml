@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: fct_rule_experiment
+    description: Transaction-level outcomes for the champion vs challenger fraud-rule test.
+    columns:
+      - name: variant
+        data_tests:
+          - accepted_values: {arguments: {values: ['champion', 'challenger']}}
+
+  - name: mart_experiment_summary
+    description: Per-arm detection rate, false-decline rate and fraud-loss bps. Significance testing is in src/payguard/experiment.py.
+    columns:
+      - name: variant
+        data_tests: [unique]

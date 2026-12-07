@@ -1,0 +1,90 @@
+// =====================================================================
+// PayGuard Power BI semantic model: DAX measures
+// Model: fct_transactions (fact) -> dim_date, dim_card, dim_customer, dim_merchant
+//        fct_settlement_recon, mart_settlement_exceptions (finance)
+// Connect Power BI Desktop to Postgres (schema "marts"); see powerbi/README.md
+// =====================================================================
+
+// ---------- Volume -----------------------------------------------------
+Authorizations = COUNTROWS ( fct_transactions )
+
+Approved Count = CALCULATE ( [Authorizations], fct_transactions[is_approved] = TRUE () )
+
+Approved Amount = SUM ( fct_transactions[approved_amount] )
+
+Approval Rate = DIVIDE ( [Approved Count], [Authorizations] )
+
+// ---------- Fraud (mature labels only) ----------------------------------
+Mature Approved Amount =
+    CALCULATE ( [Approved Amount], fct_transactions[is_label_mature] = TRUE () )
+
+Fraud Loss Amount =
+    CALCULATE ( SUM ( fct_transactions[fraud_loss_amount] ), fct_transactions[is_label_mature] = TRUE () )
+
+Fraud Loss bps = DIVIDE ( [Fraud Loss Amount], [Mature Approved Amount] ) * 10000
+
+Confirmed Fraud Txns =
+    CALCULATE ( [Authorizations],
+        fct_transactions[is_confirmed_fraud] = TRUE (),
+        fct_transactions[is_label_mature] = TRUE () )
+
+Fraud Caught Txns =
+    CALCULATE ( [Confirmed Fraud Txns], fct_transactions[is_fraud_rule_decline] = TRUE () )
+
+Fraud Detection Rate = DIVIDE ( [Fraud Caught Txns], [Confirmed Fraud Txns] )
+
+False Decline Rate =
+    DIVIDE (
+        CALCULATE ( [Authorizations], fct_transactions[is_false_decline] = TRUE () ),
+        CALCULATE ( [Authorizations], fct_transactions[is_confirmed_fraud] = FALSE () )
+    )
+
+// ---------- Time intelligence ------------------------------------------
+Fraud Loss bps MoM Δ =
+VAR _curr = [Fraud Loss bps]
+VAR _prev = CALCULATE ( [Fraud Loss bps], DATEADD ( dim_date[calendar_date], -1, MONTH ) )
+RETURN IF ( NOT ISBLANK ( _prev ), _curr - _prev )
+
+Approved Amount 28d Rolling =
+    CALCULATE ( [Approved Amount],
+        DATESINPERIOD ( dim_date[calendar_date], MAX ( dim_date[calendar_date] ), -28, DAY ) )
+
+Approved Amount YTD = TOTALYTD ( [Approved Amount], dim_date[calendar_date] )
+
+// ---------- Merchant monitoring ----------------------------------------
+Merchant Chargeback Ratio =
+    DIVIDE ( SUM ( mart_merchant_risk[chargeback_count] ), SUM ( mart_merchant_risk[approved_count] ) )
+
+Merchants Over Network Threshold =
+    COUNTROWS ( FILTER ( mart_merchant_risk,
+        mart_merchant_risk[approved_count] >= 100
+            && DIVIDE ( mart_merchant_risk[chargeback_count], mart_merchant_risk[approved_count] ) >= 0.009 ) )
+
+Top 10 Merchants by Fraud Loss =
+    CALCULATE ( SUM ( mart_merchant_risk[fraud_loss_amount] ),
+        TOPN ( 10, ALL ( mart_merchant_risk[merchant_id] ),
+               CALCULATE ( SUM ( mart_merchant_risk[fraud_loss_amount] ) ), DESC ) )
+
+// ---------- Settlement -------------------------------------------------
+Recon Txns = COUNTROWS ( fct_settlement_recon )
+
+Auto Match Rate =
+    DIVIDE ( CALCULATE ( [Recon Txns], fct_settlement_recon[recon_status] = "matched" ), [Recon Txns] )
+
+Open Exceptions = COUNTROWS ( mart_settlement_exceptions )
+
+Exception Exposure = SUM ( mart_settlement_exceptions[exposure_amount] )
+
+P1 Exceptions = CALCULATE ( [Open Exceptions], mart_settlement_exceptions[priority] = "P1" )
+
+Exceptions Aged > 7d =
+    CALCULATE ( [Open Exceptions], mart_settlement_exceptions[age_days] > 7 )
+
+// ---------- Experiment --------------------------------------------------
+Detection Rate (Challenger) =
+    CALCULATE ( [Fraud Detection Rate], fct_transactions[rule_variant] = "challenger" )
+
+Detection Rate (Champion) =
+    CALCULATE ( [Fraud Detection Rate], fct_transactions[rule_variant] = "champion" )
+
+Detection Lift = [Detection Rate (Challenger)] - [Detection Rate (Champion)]

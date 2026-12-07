@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: fct_settlement_recon
+    description: One row per approved transaction (plus orphan settlements) with its reconciliation status.
+    columns:
+      - name: txn_id
+        data_tests: [unique, not_null]
+      - name: recon_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['matched', 'in_transit', 'late_settlement', 'amount_mismatch',
+                         'duplicate_settlement', 'missing_in_processor', 'missing_in_ledger',
+                         'orphan_settlement']
+
+  - name: mart_settlement_exceptions
+    description: Prioritised exception work queue with aging bucket and recommended next action.
+    columns:
+      - name: txn_id
+        data_tests: [unique, not_null]
+      - name: priority
+        data_tests:
+          - accepted_values: {arguments: {values: ['P1', 'P2', 'P3']}}
+      - name: next_action
+        data_tests: [not_null]
+
+  - name: mart_settlement_daily
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['txn_date', 'acquirer']}
